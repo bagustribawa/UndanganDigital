@@ -1236,7 +1236,7 @@ const LS_KEY = "undangan-bagus-anggun-v1";
 const FB = (CONFIG.FIREBASE_DB_URL || "").replace(/\/$/, "");
 const empty = () => ({status:{}, extra:{}, edits:{}});
 let S = (() => { try { return Object.assign(empty(), JSON.parse(localStorage.getItem(LS_KEY) || "{}")); } catch(e) { return empty(); } })();
-const ui = {tab:"all", grp:"", st:"all", q:""};
+const ui = {tab:"20", grp:"", st:"all", q:""};
 let pending = 0, editingId = null;
 
 function persist(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e) {} }
@@ -1297,14 +1297,16 @@ function setStatus(id, on){
 function render(){
   const gs = allGuests();
   // progress
-  const total = gs.length, done = gs.filter(g => sent(g.id)).length;
+  const scope = gs.filter(g => ui.tab==="all" || g.d===ui.tab);
+  const total = scope.length, done = scope.filter(g => sent(g.id)).length;
+  const lbl = ui.tab==="all" ? "" : " " + (ui.tab==="20" ? "20 Des" : "9 Des");
   $("#pNum").textContent = `${done} / ${total}`;
-  $("#pSub").textContent = done===total && total ? "semua undangan sudah dikirim 🎉" : `undangan sudah dikirim, ${total-done} belum`;
+  $("#pSub").textContent = done===total && total ? `semua undangan${lbl} sudah dikirim 🎉` : `undangan${lbl} sudah dikirim, ${total-done} belum`;
   $("#pFill").style.width = total ? (done/total*100)+"%" : "0";
   $("#pBar").setAttribute("aria-valuenow", done); $("#pBar").setAttribute("aria-valuemax", total);
   // tabs
   const cnt = k => gs.filter(g => k==="all" || g.d===k).length;
-  $("#tabs").innerHTML = [["all","Semua"],["9","9 Des"],["20","20 Des"]].map(([k,l]) =>
+  $("#tabs").innerHTML = [["20","20 Des"],["9","9 Des"],["all","Semua"]].map(([k,l]) =>
     `<button class="tab" type="button" data-tab="${k}" aria-pressed="${ui.tab===k}">${l}<small>${cnt(k)}</small></button>`).join("");
   // group filter
   const groups = [...new Set(gs.filter(g => ui.tab==="all" || g.d===ui.tab).map(g => g.g))];
