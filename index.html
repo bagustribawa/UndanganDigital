@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Kirim Undangan · Bagus & Anggun</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1d2433; --ink-2:#4a5266; --paper:#f5f6f4; --card:#ffffff; --line:#dfe2de;
+  --maroon:#7b1e34; --maroon-d:#5d1426; --marigold:#e3a21a; --marigold-bg:#fdf1d3;
+  --jade:#1f7a5c; --jade-bg:#e3f2ec;
+  --serif:"Fraunces",Georgia,serif; --sans:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 var(--sans)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+
+header.top{background:var(--maroon);color:#fff;padding:28px 0 22px}
+header.top h1{font:700 clamp(26px,5vw,36px)/1.1 var(--serif);margin:0 0 4px;letter-spacing:.2px}
+header.top p{margin:0;opacity:.85}
+.sync{display:inline-flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;background:rgba(255,255,255,.14);padding:4px 12px;border-radius:99px}
+.sync i{width:9px;height:9px;border-radius:50%;background:#ccc;display:inline-block}
+.sync[data-s=ok] i{background:#6ee7b7}
+.sync[data-s=err] i{background:#fca5a5}
+.sync[data-s=local] i{background:var(--marigold)}
+
+.progress{background:var(--card);border-bottom:1px solid var(--line);padding:16px 0}
+.progress .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.progress strong{font:700 28px/1 var(--serif)}
+.progress span.sub{color:var(--ink-2)}
+.bar{height:12px;background:#e8ebe7;border-radius:99px;margin-top:10px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--jade);width:0;border-radius:99px;transition:width .35s ease}
+
+.tools{padding:14px 0;display:grid;gap:10px}
+@media(min-width:720px){.tools{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--line);background:var(--card);padding:8px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+.tab[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tab small{opacity:.7;margin-left:4px}
+.filters{display:grid;gap:8px;grid-template-columns:1fr}
+@media(min-width:640px){.filters{grid-template-columns:2fr 1.3fr 1.1fr}}
+.filters input,.filters select{width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.count{color:var(--ink-2);font-size:15px}
+.linkbtn{border:0;background:none;color:var(--maroon);text-decoration:underline;cursor:pointer;padding:8px 4px;min-height:44px}
+
+ul.list{list-style:none;margin:0;padding:0 0 60px}
+li.g{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:10px;display:grid;gap:12px}
+li.g.sent{border-left-color:var(--jade)}
+@media(min-width:720px){li.g{grid-template-columns:1fr auto;align-items:center}}
+.who h3{margin:0;font-size:19px;line-height:1.25}
+.meta{color:var(--ink-2);font-size:15px;margin-top:2px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--marigold-bg);color:#7a5200;margin-left:6px;vertical-align:1px}
+.edit{border:0;background:none;color:var(--ink-2);cursor:pointer;text-decoration:underline;font-size:14px;padding:6px 0;margin-left:8px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.copy{min-height:48px;padding:0 18px;border:0;border-radius:10px;background:var(--maroon);color:#fff;font-weight:700;cursor:pointer;display:inline-flex;gap:8px;align-items:center;flex:1 1 150px;justify-content:center}
+.copy:hover{background:var(--maroon-d)}
+.copy.done{background:var(--jade)}
+.seg{display:inline-flex;border:1.5px solid var(--ink-2);border-radius:10px;overflow:hidden;flex:1 1 200px}
+.seg button{flex:1;min-height:45px;padding:0 12px;border:0;background:var(--card);cursor:pointer;color:var(--ink-2)}
+.seg button+button{border-left:1.5px solid var(--ink-2)}
+.seg button[aria-pressed=true][data-act=unsent]{background:var(--ink);color:#fff;font-weight:700}
+.seg button[aria-pressed=true][data-act=sent]{background:var(--jade);color:#fff;font-weight:700}
+.empty{padding:40px 12px;text-align:center;color:var(--ink-2)}
+
+.fab{position:fixed;right:16px;bottom:16px;z-index:6;min-height:52px;padding:0 20px;border-radius:99px;border:0;background:var(--ink);color:#fff;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
+.toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+dialog{border:0;border-radius:16px;padding:0;width:min(440px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,24,35,.5)}
+dialog form{padding:22px;display:grid;gap:14px}
+dialog h2{margin:0;font:700 22px var(--serif)}
+dialog label{display:grid;gap:4px;font-weight:700;font-size:15px}
+dialog label.chk{display:flex;gap:10px;align-items:center;font-weight:400}
+dialog input[type=text],dialog select{min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;font-weight:400;width:100%}
+dialog input[type=checkbox]{width:22px;height:22px}
+.dbtn{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dbtn button{min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
+.dbtn .ok{background:var(--maroon);border-color:var(--maroon);color:#fff;font-weight:700}
+.dbtn .del{margin-right:auto;color:#a11;border-color:#e6b5b5}
+.preview{font-size:14px;color:var(--ink-2);word-break:break-all;background:var(--paper);padding:8px 10px;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Kirim Undangan Digital</h1>
+    <p>Pernikahan Bagus &amp; Anggun</p>
+    <div class="sync" id="sync" data-s="local"><i></i><span id="syncTxt">Mode lokal: data tersimpan di HP/komputer ini saja</span></div>
+  </div>
+</header>
+
+<section class="progress">
+  <div class="wrap">
+    <div class="row"><strong id="pNum">0 / 0</strong><span class="sub" id="pSub">undangan sudah dikirim</span></div>
+    <div class="bar" role="progressbar" aria-label="Progres pengiriman" id="pBar"><b id="pFill"></b></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="tools">
+    <div class="tabs" id="tabs" role="group" aria-label="Pilih tanggal acara"></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Cari nama tamu…" aria-label="Cari nama tamu" autocomplete="off">
+      <select id="grp" aria-label="Filter kelompok"></select>
+      <select id="st" aria-label="Filter status">
+        <option value="all">Semua status</option>
+        <option value="unsent">Belum dikirim</option>
+        <option value="sent">Sudah dikirim</option>
+      </select>
+    </div>
+    <div class="actions">
+      <span class="count" id="count"></span>
+      <button class="linkbtn" id="csv" type="button">Unduh daftar (CSV)</button>
+    </div>
+  </div>
+  <ul class="list" id="list"></ul>
+</main>
+
+<button class="fab" id="add" type="button">+ Tambah tamu</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <h2 id="dTitle">Tambah tamu</h2>
+    <label>Nama tamu<input type="text" id="fN" required autocomplete="off" placeholder="mis. Rian Giri"></label>
+    <label class="chk"><input type="checkbox" id="fFam" checked> Tambahkan “dan Keluarga” di sapaan</label>
+    <div id="newOnly" style="display:grid;gap:14px">
+      <label>Kelompok<input type="text" id="fG" list="gl" autocomplete="off" placeholder="mis. Keluarga Negara"><datalist id="gl"></datalist></label>
+      <label>Tanggal acara<select id="fD"><option value="9">Rabu, 9 Desember 2026</option><option value="20">Minggu, 20 Desember 2026</option></select></label>
+    </div>
+    <div class="preview" id="fPrev"></div>
+    <div class="dbtn">
+      <button type="button" class="del" id="fDel" hidden>Hapus</button>
+      <button type="button" id="fCancel">Batal</button>
+      <button type="submit" class="ok">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ============ PENGATURAN (silakan ubah) ============ */
+const CONFIG = {
+  // Link undangan digital (tanpa ?kepada=...)
+  BASE_URL: "https://undangan.mahaputri-wedding.com/bagus-anggun",
+  // Isi dengan URL Firebase Realtime Database agar status tersinkron di semua HP.
+  // Contoh: "https://nama-proyek-default-rtdb.asia-southeast1.firebasedatabase.app"
+  // Biarkan kosong untuk mode lokal (data hanya di perangkat ini).
+  FIREBASE_DB_URL: "",
+  POLL_MS: 8000
+};
+const DATE_LABEL = { "9": "Rabu, 9 Des", "20": "Minggu, 20 Des" };
+
+/* Pesan WhatsApp: {NAMA} dan {LINK} otomatis terisi */
+const MESSAGE_TEMPLATE =
+`Om Swastyastu 🙏
+Halo {NAMA},
+
+Dengan penuh kebahagiaan kami ingin mengundang Anda untuk hadir dan menjadi bagian dari momen spesial pernikahan kami.
+Silakan melihat detail acara melalui undangan digital berikut:
+
+{LINK}
+
+Kehadiran dan doa restu Anda akan menjadi kebahagiaan bagi kami.
+Terima kasih 🙏
+Bagus & Anggun`;
+
+/* ============ DATA TAMU (dari Excel) ============ */
+const BASE_GUESTS = [
+{
+"id": "9-keluarga-kapal-keluarga-kapal",
+"n": "Keluarga Kapal",
+"g": "Keluarga Kapal",
+"d": "9",
+"p": 1,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "9-keluarga-kapal-keluarga-berteh",
+"n": "Keluarga Berteh",
+"g": "Keluarga Kapal",
+"d": "9",
+"p": 1,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "9-keluarga-kapal-keluarga-penebel",
+"n": "Keluarga Penebel",
+"g": "Keluarga Kapal",
+"d": "9",
+"p": 1,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "9-keluarga-kapal-luh-mulyani",
+"n": "Luh Mulyani",
+"g": "Keluarga Kapal",
+"d": "9",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tetangga-ubung-ida-bagus-aji",
+"n": "Ida Bagus Aji",
+"g": "Tetangga Ubung",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tetangga-ubung-awen",
+"n": "Awen",
+"g": "Tetangga Ubung",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tetangga-ubung-gunawan-pak-iken",
+"n": "Gunawan (Pak Iken)",
+"g": "Tetangga Ubung",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tetangga-ubung-bapak-i-wayan-sudartha",
+"n": "Bapak I Wayan Sudartha",
+"g": "Tetangga Ubung",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tetangga-ubung-bapak-purwa-anggota-dewan",
+"n": "Bapak Purwa (Anggota Dewan)",
+"g": "Tetangga Ubung",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tetangga-ubung-i-gusti-agung-jelantik",
+"n": "I Gusti Agung Jelantik",
+"g": "Tetangga Ubung",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tetangga-ubung-mek-eka",
+"n": "Mek Eka",
+"g": "Tetangga Ubung",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-biang-ade-arti",
+"n": "Biang Ade Arti",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-ketut-awit",
+"n": "Ketut Awit",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-gede-yamaputra",
+"n": "Gede Yamaputra",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-gede-pertama",
+"n": "Gede Pertama",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-kefur-wira-adikusuma",
+"n": "Kefur Wira Adikusuma",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-i-gese-wahyu",
+"n": "I Gese Wahyu",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-ayuk-wahyuni",
+"n": "Ayuk Wahyuni",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-jero-asih",
+"n": "Jero Asih",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-made-wirawan-madek",
+"n": "Made Wirawan (Madek)",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-gendut",
+"n": "Gendut",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-dean",
+"n": "Dean",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-entet",
+"n": "Entet",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-mbok-man-mul",
+"n": "Mbok Man Mul",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-ketut-mulyadi",
+"n": "Ketut Mulyadi",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-manager-konstruksi-dan-om",
+"n": "Manager Konstruksi dan OM",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 15,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "20-keluarga-negara-manager-asset",
+"n": "Manager Asset",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 8,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "20-keluarga-negara-putu-dedy-suparna",
+"n": "Putu Dedy Suparna",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-hasim",
+"n": "Hasim",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-jaelani",
+"n": "Jaelani",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-muhamad-aqib",
+"n": "Muhamad Aqib",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-komitel",
+"n": "KOMITEL",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 15,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "20-keluarga-negara-ketut-dadi",
+"n": "Ketut Dadi",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-i-gede-arnaya",
+"n": "I Gede Arnaya",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-negara-smp-iv",
+"n": "SMP IV",
+"g": "Keluarga Negara",
+"d": "20",
+"p": 20,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "20-undangan-premium-bapak-tedy-hartoko-dirut-pt-daya-mitra",
+"n": "Bapak Tedy Hartoko (Dirut PT Daya Mitra)",
+"g": "Undangan Premium",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-undangan-premium-bapak-dedy-agus-pramudia",
+"n": "Bapak Dedy Agus Pramudia",
+"g": "Undangan Premium",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-undangan-premium-bapak-beny-asrianto",
+"n": "Bapak Beny Asrianto",
+"g": "Undangan Premium",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-undangan-premium-bapak-i-ketut-pande-mega",
+"n": "Bapak I Ketut Pande Mega",
+"g": "Undangan Premium",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-undangan-dmt-surabaya-bapak-susilo",
+"n": "Bapak Susilo",
+"g": "Undangan DMT Surabaya",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-undangan-dmt-surabaya-ibu-selly-pratiwi",
+"n": "Ibu Selly Pratiwi",
+"g": "Undangan DMT Surabaya",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-undangan-dmt-surabaya-ibu-ratna-timor",
+"n": "Ibu Ratna Timor",
+"g": "Undangan DMT Surabaya",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-undangan-dmt-surabaya-ibu-elvi-yuliati",
+"n": "Ibu Elvi Yuliati",
+"g": "Undangan DMT Surabaya",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-sanglah-ketut-cita",
+"n": "Ketut Cita",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-sanglah-kadek-manura",
+"n": "Kadek Manura",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-sanglah-dr-putu-swagama",
+"n": "Dr. Putu Swagama",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-sanglah-aode-ambarsika",
+"n": "Aode Ambarsika",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-sanglah-ketut-mulyawan",
+"n": "Ketut Mulyawan",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-sanglah-komang-santika",
+"n": "Komang Santika",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-sanglah-i-gst-ngurah-tama",
+"n": "I Gst Ngurah Tama",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-sanglah-i-gst-ngurah-alit",
+"n": "I Gst Ngurah Alit",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-keluarga-sanglah-i-gusti-ngurah",
+"n": "I Gusti Ngurah ...",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": true
+},
+{
+"id": "20-keluarga-sanglah-wira",
+"n": "Wira",
+"g": "Keluarga Sanglah",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-ni-wayan-sri-wahyuni-mars",
+"n": "dr. Ni Wayan Sri Wahyuni, MARS",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Direktur RS BMC",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-a-a-indah-suadnyani",
+"n": "dr. A.A. Indah Suadnyani",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Divisi Penj & Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-i-gusti-ngurah-tri-gunawan",
+"n": "dr. I Gusti Ngurah Tri Gunawan",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Divisi Pelayanan",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-sang-ayu-putu-setia-andriani-a-md-akun",
+"n": "Sang Ayu Putu Setia Andriani, A.Md.Akun",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kasub Divisi Pengadaan",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ni-wayan-sukerti-a-md-akun",
+"n": "Ni Wayan Sukerti, A.Md.Akun",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Divisi Keuangan & SDM",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-teman-teman-di-keuangan-rs-bmc",
+"n": "Teman-teman di Keuangan RS BMC",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Mewakili 6 nama",
+"fam": false,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-teman-teman-di-manajemen-rs-bmc",
+"n": "Teman-teman di Manajemen RS BMC",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Mewakili 16 nama",
+"fam": false,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-anak-agung-gede-nopiana",
+"n": "Anak Agung Gede Nopiana",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Ka.Sub Divisi Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-sang-gede-sidan-ega-jayadi-s-ked",
+"n": "dr. Sang Gede Sidan Ega Jayadi, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Verifikator Internal",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-i-made-ngurah-agus-surya-negara-s",
+"n": "dr. I Made Ngurah Agus Surya Negara, S.",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Koordinator Dokter UGD",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-i-gede-eka-haryadi-putra",
+"n": "dr. I Gede Eka Haryadi Putra",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-ni-wayan-yiyin-yulindasari-dangin",
+"n": "dr. Ni Wayan Yiyin Yulindasari Dangin",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-ida-ayu-ratih-agriditha-s-ked",
+"n": "dr. Ida Ayu Ratih Agriditha, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-putu-pradnya-saraswati-s-ked",
+"n": "dr. Putu Pradnya Saraswati, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-i-wayan-agus-parmadi-s-ked",
+"n": "dr. I Wayan Agus Parmadi, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-anthony-wijaya-s-ked",
+"n": "dr. Anthony Wijaya, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-ni-kadek-pebri-kristiantini-s-ked",
+"n": "dr. Ni Kadek Pebri Kristiantini, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-putu-ayu-wedayanti-daniputri-s-ked",
+"n": "dr. Putu Ayu Wedayanti Daniputri, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-desak-ayu-made-yamuna-elica-s-ked",
+"n": "dr. Desak Ayu Made Yamuna Elica, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-i-dewa-gede-harry-wijaya-s-ked",
+"n": "dr. I Dewa Gede Harry Wijaya, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-anak-agung-ngurah-gede-anggra-pramana-s-ked",
+"n": "dr. Anak Agung Ngurah Gede Anggra Pramana, S.Ked",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Dokter Umum",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-teman-teman-di-koding-rs-bmc",
+"n": "Teman-teman di Koding RS BMC",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Mewakili 7 nama",
+"fam": false,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ns-i-nengah-astana-s-kep",
+"n": "Ns. I Nengah Astana, S.Kep",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit UGD",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ni-luh-gede-endri-jayanti-a-md-kep",
+"n": "Ni Luh Gede Endri Jayanti, A.Md.Kep",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit OK",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ni-kadek-sani-parwasih-a-md-kep",
+"n": "Ni Kadek Sani Parwasih, A.Md.Kep",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Perinatologi",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-luh-made-winda-eliadnyani-a-md-keb",
+"n": "Luh Made Winda Eliadnyani, A.Md.Keb",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Poliklinik",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ni-wayan-hepi-purwanti-a-md-keb",
+"n": "Ni Wayan Hepi Purwanti, A.Md.Keb",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit VK",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ns-putu-ardhiani-purnama-dewi-s-kep",
+"n": "Ns. Putu Ardhiani Purnama Dewi, S.Kep",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Irna 3C+2",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ns-luh-riesta-purnadiyatni-s-kep",
+"n": "Ns. Luh Riesta Purnadiyatni, S.Kep",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Irna 4C",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-yoan-diat-mika-suat-a-md-kep",
+"n": "Yoan Diat Mika Suat, A.Md.Kep",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Irna 3A",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ns-a-a-ayu-sintya-devi-maharani-s-kep",
+"n": "Ns. A.A. Ayu Sintya Devi Maharani, S.Kep",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Irna 3B",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ns-made-yuni-trisnayani-s-kep",
+"n": "Ns. Made Yuni Trisnayani, S.Kep",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit ICU",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ni-wayan-rahayuni-a-md-keb",
+"n": "Ni Wayan Rahayuni, A.Md.Keb",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Hemodialisa",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-i-dewa-ayu-indrayanti-a-md-gz",
+"n": "I Dewa Ayu Indrayanti, A.Md.Gz",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Gizi",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ni-putu-yuli-purnama-sari-s-tr-kes",
+"n": "Ni Putu Yuli Purnama Sari, S.Tr.Kes",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Laboratorium",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-i-kadek-yoga-virgantara-a-md-rad",
+"n": "I Kadek Yoga Virgantara, A.Md.Rad",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Radiologi",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-anak-agung-gede-arda-diatmika-se",
+"n": "Anak Agung Gede Arda Diatmika, SE",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Admission",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-kadek-intan-puspita-sari-s-tr-rmik",
+"n": "Kadek Intan Puspita Sari, S.Tr.RMIK",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Rekam Medis",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-apt-i-dewa-ayu-dwi-komaladewi-s-farm",
+"n": "apt. I Dewa Ayu Dwi Komaladewi, S.Farm",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit Farmasi",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-i-komang-karnata",
+"n": "I Komang Karnata",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit RUMGA",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ns-kadek-ayu-candrayani-s-kep",
+"n": "Ns. Kadek Ayu Candrayani, S.Kep",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "Kepala Unit CSSD",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-bapak-ga-md-krisna-aditya",
+"n": "Bapak GA Md Krisna Aditya",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ibu-luh-ayu-candramita",
+"n": "Ibu Luh Ayu Candramita",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-ibu-sang-ayu-nyoman-sariasih-dan-bapak",
+"n": "Ibu Sang Ayu Nyoman Sariasih dan Bapak",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 2,
+"c": "nama bapak tidak tertulis",
+"fam": false,
+"w": true
+},
+{
+"id": "20-tamu-mama-rs-bmc-bapak-sang-ketut-susila-hartawan",
+"n": "Bapak Sang Ketut Susila Hartawan",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-dian-ridhani",
+"n": "dr. Dian Ridhani",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-teman-teman-kawitan-seka-demen",
+"n": "Teman-teman Kawitan Seka Demen",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-teman-teman-koperasi-dama-husada",
+"n": "Teman-teman Koperasi Dama Husada",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-teman-teman-arisan-pensiunan-puskesmas",
+"n": "Teman-teman Arisan Pensiunan Puskesmas",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-teman-teman-p-78-fk-unud",
+"n": "Teman-teman P'78 FK UNUD",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": false,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-ayu-witriasih",
+"n": "dr. Ayu Witriasih",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 1,
+"c": "",
+"fam": true,
+"w": false
+},
+{
+"id": "20-tamu-mama-rs-bmc-dr-farrel-dan-dr-rheina",
+"n": "dr. Farrel dan dr. Rheina",
+"g": "Tamu Mama - RS BMC",
+"d": "20",
+"p": 2,
+"c": "2 dokter, 1 undangan",
+"fam": true,
+"w": false
+}
+];
+
+/* ============ LOGIKA ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS_KEY = "undangan-bagus-anggun-v1";
+const FB = (CONFIG.FIREBASE_DB_URL || "").replace(/\/$/, "");
+const empty = () => ({status:{}, extra:{}, edits:{}});
+let S = (() => { try { return Object.assign(empty(), JSON.parse(localStorage.getItem(LS_KEY) || "{}")); } catch(e) { return empty(); } })();
+const ui = {tab:"all", grp:"", st:"all", q:""};
+let pending = 0, editingId = null;
+
+function persist(){ try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch(e) {} }
+function setSync(s){
+  const el = $("#sync"); el.dataset.s = s;
+  $("#syncTxt").textContent = s==="ok" ? "Tersinkron: semua perangkat melihat data yang sama"
+    : s==="err" ? "Gagal tersambung ke database. Coba lagi nanti" : "Mode lokal: data tersimpan di HP/komputer ini saja";
+}
+async function remote(path, val){
+  if(!FB) return;
+  pending++;
+  try{
+    const r = await fetch(`${FB}/${path}.json`, {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(val)});
+    if(!r.ok) throw new Error(r.status);
+    setSync("ok");
+  }catch(e){ setSync("err"); }
+  finally{ pending--; }
+}
+async function poll(){
+  if(!FB || pending) return;
+  try{
+    const r = await fetch(FB + "/.json"); if(!r.ok) throw new Error(r.status);
+    const d = (await r.json()) || {};
+    S = {status:d.status||{}, extra:d.extra||{}, edits:d.edits||{}};
+    persist(); render(); setSync("ok");
+  }catch(e){ setSync("err"); }
+}
+
+function allGuests(){
+  const extra = Object.entries(S.extra).map(([id,x]) => ({id, n:x.n, g:x.g||"Tambahan", d:x.d, p:1, c:"", fam:x.fam!==false, w:false, extra:true}));
+  return BASE_GUESTS.concat(extra).map(g => {
+    const e = S.edits[g.id]; if(e) g = Object.assign({}, g, {n:e.n, fam:e.fam, w:false});
+    return g;
+  });
+}
+const sent = id => !!S.status[id];
+const fullName = g => g.fam ? g.n + " dan Keluarga" : g.n;
+const guestLink = g => CONFIG.BASE_URL + "?kepada=" + encodeURIComponent(fullName(g)).replace(/%20/g, "+");
+const guestMsg = g => MESSAGE_TEMPLATE.replace("{NAMA}", fullName(g)).replace("{LINK}", guestLink(g));
+
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select(); let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(_){}
+    ta.remove(); return ok;
+  }
+}
+let toastT;
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
+
+function setStatus(id, on){
+  if(on) S.status[id] = true; else delete S.status[id];
+  persist(); render(); remote(`status/${id}`, on ? true : null);
+}
+
+function render(){
+  const gs = allGuests();
+  // progress
+  const total = gs.length, done = gs.filter(g => sent(g.id)).length;
+  $("#pNum").textContent = `${done} / ${total}`;
+  $("#pSub").textContent = done===total && total ? "semua undangan sudah dikirim 🎉" : `undangan sudah dikirim, ${total-done} belum`;
+  $("#pFill").style.width = total ? (done/total*100)+"%" : "0";
+  $("#pBar").setAttribute("aria-valuenow", done); $("#pBar").setAttribute("aria-valuemax", total);
+  // tabs
+  const cnt = k => gs.filter(g => k==="all" || g.d===k).length;
+  $("#tabs").innerHTML = [["all","Semua"],["9","9 Des"],["20","20 Des"]].map(([k,l]) =>
+    `<button class="tab" type="button" data-tab="${k}" aria-pressed="${ui.tab===k}">${l}<small>${cnt(k)}</small></button>`).join("");
+  // group filter
+  const groups = [...new Set(gs.filter(g => ui.tab==="all" || g.d===ui.tab).map(g => g.g))];
+  if(ui.grp && !groups.includes(ui.grp)) ui.grp = "";
+  $("#grp").innerHTML = `<option value="">Semua kelompok</option>` + groups.map(g => `<option ${g===ui.grp?"selected":""}>${esc(g)}</option>`).join("");
+  $("#gl").innerHTML = [...new Set(gs.map(g => g.g))].map(g => `<option value="${esc(g)}">`).join("");
+  // list
+  const q = ui.q.trim().toLowerCase();
+  const rows = gs.filter(g =>
+    (ui.tab==="all" || g.d===ui.tab) && (!ui.grp || g.g===ui.grp) &&
+    (ui.st==="all" || (ui.st==="sent") === sent(g.id)) &&
+    (!q || (g.n+" "+g.g+" "+g.c).toLowerCase().includes(q)));
+  $("#count").textContent = `Menampilkan ${rows.length} dari ${total} undangan`;
+  $("#list").innerHTML = rows.length ? rows.map(g => {
+    const s = sent(g.id);
+    const meta = [g.g===g.n?"":g.g, DATE_LABEL[g.d], g.p>1 ? g.p+" orang" : "", g.c].filter(Boolean).map(esc).join(" · ");
+    return `<li class="g ${s?"sent":""}" data-id="${g.id}">
+      <div class="who">
+        <h3>${esc(g.n)}${g.fam?"":""}${g.w?'<span class="tag">nama belum lengkap</span>':""}</h3>
+        <div class="meta">${meta}<button class="edit" type="button" data-act="edit">Ubah nama</button></div>
+      </div>
+      <div class="ctrl">
+        <button class="copy" type="button" data-act="copy">Salin pesan &amp; link</button>
+        <div class="seg" role="group" aria-label="Status pengiriman ${esc(g.n)}">
+          <button type="button" data-act="unsent" aria-pressed="${!s}">Belum</button>
+          <button type="button" data-act="sent" aria-pressed="${s}">Sudah dikirim</button>
+        </div>
+      </div>
+    </li>`;
+  }).join("") : `<li class="empty">Tidak ada tamu yang cocok dengan filter ini.</li>`;
+}
+
+/* events */
+$("#tabs").addEventListener("click", e => { const b=e.target.closest("[data-tab]"); if(b){ ui.tab=b.dataset.tab; render(); }});
+$("#q").addEventListener("input", e => { ui.q=e.target.value; render(); });
+$("#grp").addEventListener("change", e => { ui.grp=e.target.value; render(); });
+$("#st").addEventListener("change", e => { ui.st=e.target.value; render(); });
+$("#list").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const id = b.closest("li").dataset.id, g = allGuests().find(x => x.id===id); if(!g) return;
+  const act = b.dataset.act;
+  if(act==="sent") setStatus(id, true);
+  else if(act==="unsent") setStatus(id, false);
+  else if(act==="edit") openDialog(g);
+  else if(act==="copy"){
+    const ok = await copyText(guestMsg(g));
+    if(ok){ b.textContent="Tersalin ✓"; b.classList.add("done"); toast("Tersalin. Tinggal tempel (paste) di chat WhatsApp"); setTimeout(()=>{ b.innerHTML="Salin pesan &amp; link"; b.classList.remove("done"); },2000); }
+    else toast("Gagal menyalin. Coba lagi");
+  }
+});
+
+/* dialog tambah / ubah */
+const dlg = $("#dlg");
+function prev(){ const g={n:$("#fN").value.trim()||"Nama Tamu", fam:$("#fFam").checked}; $("#fPrev").textContent = guestLink(g); }
+function openDialog(g){
+  editingId = g ? g.id : null;
+  $("#dTitle").textContent = g ? "Ubah nama tamu" : "Tambah tamu";
+  $("#fN").value = g ? g.n : ""; $("#fFam").checked = g ? g.fam : true;
+  $("#newOnly").style.display = g ? "none" : "grid";
+  $("#fG").value = ""; 
+  $("#fDel").hidden = !(g && g.extra);
+  prev(); dlg.showModal(); $("#fN").focus();
+}
+$("#add").addEventListener("click", () => openDialog(null));
+$("#fCancel").addEventListener("click", () => dlg.close());
+$("#fN").addEventListener("input", prev); $("#fFam").addEventListener("change", prev);
+$("#frm").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = $("#fN").value.trim(); if(!n) return;
+  const fam = $("#fFam").checked;
+  if(editingId){
+    if(S.extra[editingId]){ Object.assign(S.extra[editingId], {n, fam}); remote(`extra/${editingId}`, S.extra[editingId]); }
+    else { S.edits[editingId] = {n, fam}; remote(`edits/${editingId}`, S.edits[editingId]); }
+  } else {
+    const id = "x" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    S.extra[id] = {n, fam, g: $("#fG").value.trim() || "Tambahan", d: $("#fD").value};
+    remote(`extra/${id}`, S.extra[id]);
+  }
+  persist(); dlg.close(); render(); toast("Tersimpan");
+});
+$("#fDel").addEventListener("click", () => {
+  if(editingId && confirm("Hapus tamu ini dari daftar?")){
+    delete S.extra[editingId]; delete S.status[editingId];
+    remote(`extra/${editingId}`, null); remote(`status/${editingId}`, null);
+    persist(); dlg.close(); render();
+  }
+});
+
+/* ekspor CSV */
+$("#csv").addEventListener("click", () => {
+  const q = v => '"' + String(v).replace(/"/g,'""') + '"';
+  const lines = [["Nama","Kelompok","Tanggal","Jumlah Orang","Status","Link"].map(q).join(",")].concat(
+    allGuests().map(g => [fullName(g), g.g, DATE_LABEL[g.d], g.p, sent(g.id)?"Sudah dikirim":"Belum", guestLink(g)].map(q).join(",")));
+  const url = URL.createObjectURL(new Blob(["\ufeff"+lines.join("\n")], {type:"text/csv;charset=utf-8"}));
+  const a = document.createElement("a"); a.href=url; a.download="daftar-undangan.csv"; a.click(); URL.revokeObjectURL(url);
+});
+
+render();
+if(FB){ setSync("ok"); poll(); setInterval(poll, CONFIG.POLL_MS); }
+</script>
+</body>
+</html>
