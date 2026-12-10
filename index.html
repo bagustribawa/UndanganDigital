@@ -86,6 +86,11 @@ dialog input[type=checkbox]{width:22px;height:22px}
 .dbtn button{min-height:46px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer}
 .dbtn .ok{background:var(--maroon);border-color:var(--maroon);color:#fff;font-weight:700}
 .dbtn .del{margin-right:auto;color:#a11;border-color:#e6b5b5}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+dialog label.opt{display:flex;gap:10px;align-items:flex-start;font-weight:700;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:56px}
+dialog label.opt:has(input:checked){border-color:var(--maroon);background:#fbf0f2}
+dialog label.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--maroon)}
+dialog label.opt small{display:block;font-weight:400;color:var(--ink-2);font-size:13px;line-height:1.3}
 .preview{font-size:14px;color:var(--ink-2);word-break:break-all;background:var(--paper);padding:8px 10px;border-radius:8px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -133,9 +138,14 @@ dialog input[type=checkbox]{width:22px;height:22px}
 <dialog id="dlg">
   <form method="dialog" id="frm">
     <h2 id="dTitle">Tambah tamu</h2>
-    <label>Nama tamu<input type="text" id="fN" required autocomplete="off" placeholder="mis. Rian Giri"></label>
-    <label class="chk"><input type="checkbox" id="fFam" checked> Tambahkan “dan Keluarga” di sapaan</label>
+    <div class="types" role="radiogroup" aria-label="Jenis undangan">
+      <label class="opt"><input type="radio" name="fT" value="individual" checked><span>Individu<small>satu orang atau satu keluarga</small></span></label>
+      <label class="opt"><input type="radio" name="fT" value="group"><span>Grup<small>teman kantor, arisan, banjar, dll</small></span></label>
+    </div>
+    <label><span id="fNLbl">Nama tamu</span><input type="text" id="fN" required autocomplete="off" placeholder="mis. Rian Giri"></label>
+    <label class="chk" id="famRow"><input type="checkbox" id="fFam" checked> Tambahkan “dan Keluarga” di sapaan</label>
     <div id="newOnly" style="display:grid;gap:14px">
+      <label><span id="fPLbl">Jumlah orang</span><input type="number" id="fP" min="1" value="1" inputmode="numeric" style="min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;font-weight:400;width:100%"></label>
       <label>Kelompok<input type="text" id="fG" list="gl" autocomplete="off" placeholder="mis. Keluarga Negara"><datalist id="gl"></datalist></label>
       <label>Tanggal acara<select id="fD"><option value="9">Rabu, 9 Desember 2026</option><option value="20">Minggu, 20 Desember 2026</option></select></label>
     </div>
@@ -164,16 +174,16 @@ const DATE_LABEL = { "9": "Rabu, 9 Des", "20": "Minggu, 20 Des" };
 /* Pesan WhatsApp: {NAMA} dan {LINK} otomatis terisi */
 const MESSAGE_TEMPLATE =
 `Om Swastyastu 🙏
-Halo {NAMA},
+{NAMA}
 
-Dengan penuh kebahagiaan kami ingin mengundang Anda untuk hadir dan menjadi bagian dari momen spesial pernikahan kami.
-Silakan melihat detail acara melalui undangan digital berikut:
+Dengan penuh kebahagiaan, kami mohon doa restu untuk hadir pada acara resepsi pernikahan kami.
+Berikut kami kirimkan link undangan digitalnya:
 
 {LINK}
 
-Kehadiran dan doa restu Anda akan menjadi kebahagiaan bagi kami.
-Terima kasih 🙏
-Bagus & Anggun`;
+Terima kasih.
+Om Shanti Shanti Shanti Om 🙏
+Bagus dan Anggun`;
 
 /* ============ DATA TAMU (dari Excel) ============ */
 const BASE_GUESTS = [
@@ -1266,7 +1276,7 @@ async function poll(){
 }
 
 function allGuests(){
-  const extra = Object.entries(S.extra).map(([id,x]) => ({id, n:x.n, g:x.g||"Tambahan", d:x.d, p:1, c:"", fam:x.fam!==false, w:false, extra:true}));
+  const extra = Object.entries(S.extra).map(([id,x]) => ({id, n:x.n, g:x.g||"Tambahan", d:x.d, p:x.p||1, c:"", fam:x.fam!==false, t:x.t, w:false, extra:true}));
   return BASE_GUESTS.concat(extra).map(g => {
     const e = S.edits[g.id]; if(e) g = Object.assign({}, g, {n:e.n, fam:e.fam, w:false});
     return g;
@@ -1360,29 +1370,43 @@ $("#list").addEventListener("click", async e => {
 
 /* dialog tambah / ubah */
 const dlg = $("#dlg");
-function prev(){ const g={n:$("#fN").value.trim()||"Nama Tamu", fam:$("#fFam").checked}; $("#fPrev").textContent = guestLink(g); }
+const isGroup = () => document.querySelector('input[name=fT]:checked').value === "group";
+function syncType(){
+  const grp = isGroup();
+  $("#famRow").style.display = grp ? "none" : "flex";
+  $("#fNLbl").textContent = grp ? "Nama grup" : "Nama tamu";
+  $("#fPLbl").textContent = grp ? "Perkiraan jumlah orang" : "Jumlah orang";
+  $("#fN").placeholder = grp ? "mis. Teman-teman Kantor" : "mis. Rian Giri";
+  if(grp && !$("#fG").value) $("#fG").placeholder = "mis. Teman Kantor";
+  prev();
+}
+function prev(){ const g={n:$("#fN").value.trim()||(isGroup()?"Nama Grup":"Nama Tamu"), fam:!isGroup() && $("#fFam").checked}; $("#fPrev").textContent = guestLink(g); }
 function openDialog(g){
   editingId = g ? g.id : null;
   $("#dTitle").textContent = g ? "Ubah nama tamu" : "Tambah tamu";
-  $("#fN").value = g ? g.n : ""; $("#fFam").checked = g ? g.fam : true;
+  const t = g ? (g.t || (g.fam ? "individual" : "group")) : "individual";
+  document.querySelector(`input[name=fT][value=${t}]`).checked = true;
+  $("#fN").value = g ? g.n : ""; $("#fFam").checked = g ? (g.fam || t==="group") : true; $("#fP").value = 1;
   $("#newOnly").style.display = g ? "none" : "grid";
-  $("#fG").value = ""; 
+  $("#fG").value = ""; $("#fD").value = ui.tab==="9" ? "9" : "20";
   $("#fDel").hidden = !(g && g.extra);
-  prev(); dlg.showModal(); $("#fN").focus();
+  syncType(); dlg.showModal(); $("#fN").focus();
 }
 $("#add").addEventListener("click", () => openDialog(null));
 $("#fCancel").addEventListener("click", () => dlg.close());
 $("#fN").addEventListener("input", prev); $("#fFam").addEventListener("change", prev);
+document.querySelectorAll("input[name=fT]").forEach(r => r.addEventListener("change", syncType));
 $("#frm").addEventListener("submit", e => {
   e.preventDefault();
   const n = $("#fN").value.trim(); if(!n) return;
-  const fam = $("#fFam").checked;
+  const t = isGroup() ? "group" : "individual";
+  const fam = t==="group" ? false : $("#fFam").checked;
   if(editingId){
-    if(S.extra[editingId]){ Object.assign(S.extra[editingId], {n, fam}); remote(`extra/${editingId}`, S.extra[editingId]); }
+    if(S.extra[editingId]){ Object.assign(S.extra[editingId], {n, fam, t}); remote(`extra/${editingId}`, S.extra[editingId]); }
     else { S.edits[editingId] = {n, fam}; remote(`edits/${editingId}`, S.edits[editingId]); }
   } else {
     const id = "x" + Date.now().toString(36) + Math.random().toString(36).slice(2,5);
-    S.extra[id] = {n, fam, g: $("#fG").value.trim() || "Tambahan", d: $("#fD").value};
+    S.extra[id] = {n, fam, t, g: $("#fG").value.trim() || (t==="group" ? "Grup Tambahan" : "Tambahan"), d: $("#fD").value, p: Math.max(1, parseInt($("#fP").value,10) || 1)};
     remote(`extra/${id}`, S.extra[id]);
   }
   persist(); dlg.close(); render(); toast("Tersimpan");
